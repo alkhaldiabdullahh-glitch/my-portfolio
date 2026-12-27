@@ -1,4 +1,4 @@
-// اللغة المحفوظة، والعربية هي الافتراضية
+// ===== اللغة =====
 let lang = localStorage.getItem("lang") || "ar";
 
 // ترجع النص العربي أو الإنجليزي
@@ -7,16 +7,17 @@ function t(ar, en) {
 }
 
 // ===== الوضع المظلم =====
-if (localStorage.getItem("dark") === "yes") {
-  document.body.classList.add("dark");
-}
-// اسم الزر وأيقونته حسب النمط الحالي
 function updateThemeButton() {
   const isDark = document.body.classList.contains("dark");
   document.querySelector("#themeBtn").textContent = isDark
     ? t("☀️ الوضع الفاتح", "☀️ Light mode")
     : t("🌙 الوضع المظلم", "🌙 Dark mode");
 }
+
+if (localStorage.getItem("dark") === "yes") {
+  document.body.classList.add("dark");
+}
+
 document.querySelector("#themeBtn").addEventListener("click", function () {
   const isDark = document.body.classList.toggle("dark");
   localStorage.setItem("dark", isDark ? "yes" : "no");
@@ -28,6 +29,7 @@ const types = [
   { value: "distribution", ar: "مشروع التوزيع", en: "Distribution project" },
   { value: "transmission", ar: "مشروع النقل", en: "Transmission project" },
 ];
+
 const projectType = document.querySelector("#projectType");
 if (projectType) {
   for (const type of types) {
@@ -39,7 +41,7 @@ if (projectType) {
   }
 }
 
-// ===== تغيير اللغة =====
+// ===== تغيير لغة الصفحة =====
 function applyLanguage() {
   document.documentElement.lang = lang;
   document.documentElement.dir = t("rtl", "ltr");
@@ -47,29 +49,60 @@ function applyLanguage() {
     if (!el.dataset.ar) el.dataset.ar = el.textContent; // نحفظ العربي أول مرة
     el.textContent = t(el.dataset.ar, el.dataset.en);
   });
-  updateThemeButton();
   document.querySelector("#langBtn").textContent = t("🌐 English", "🌐 العربية");
+  updateThemeButton();
 }
+
 document.querySelector("#langBtn").addEventListener("click", function () {
   lang = t("en", "ar");
   localStorage.setItem("lang", lang);
-  const output = document.querySelector("#formMessage");
-  if (output) output.textContent = "";
+  const message = document.querySelector("#formMessage");
+  if (message) message.textContent = "";
   applyLanguage();
 });
+
 applyLanguage();
 
-// ===== التحقق من النموذج (صفحة الطلب فقط) =====
+// ===== النموذج والتذكرة (صفحة الطلب فقط) =====
 const form = document.querySelector("#requestForm");
+
 if (form) {
+  const nameInput = document.querySelector("#name");
+  const requestType = document.querySelector("#requestType");
+  const email = document.querySelector("#email");
+  const phone = document.querySelector("#phone");
+  const date = document.querySelector("#date");
+  const message = document.querySelector("#formMessage");
+
+  // تنقل الخيار المختار إلى التذكرة باللغتين
+  function copyChoice(id, select) {
+    const option = select.options[select.selectedIndex];
+    const cell = document.querySelector(id);
+    cell.dataset.ar = option.dataset.ar || option.textContent;
+    cell.dataset.en = option.dataset.en;
+    cell.textContent = t(cell.dataset.ar, cell.dataset.en);
+  }
+
+  function showTicket() {
+    const count = Number(localStorage.getItem("count")) + 1;
+    localStorage.setItem("count", count);
+
+    document.querySelector("#tCount").textContent = "#" + count;
+    document.querySelector("#tName").textContent = nameInput.value.trim();
+    document.querySelector("#tEmail").textContent = email.value.trim();
+    document.querySelector("#tPhone").textContent = phone.value.trim();
+    document.querySelector("#tDate").textContent = date.value;
+    copyChoice("#tRequest", requestType);
+    copyChoice("#tProject", projectType);
+    document.querySelector("#tCode").textContent =
+      "REQ-" + Math.floor(100000 + Math.random() * 900000);
+
+    document.querySelector("#formPanel").classList.add("hidden");
+    document.querySelector("#ticket").classList.remove("hidden");
+  }
+
   form.addEventListener("submit", function (event) {
     event.preventDefault(); // نمنع إعادة تحميل الصفحة
-    const requestType = document.querySelector("#requestType");
-    const email = document.querySelector("#email");
-    const phone = document.querySelector("#phone");
-    const date = document.querySelector("#date");
-    const nameInput = document.querySelector("#name");
-    const output = document.querySelector("#formMessage");
 
     [nameInput, requestType, email, phone, date, projectType].forEach(function (field) {
       field.classList.remove("invalid");
@@ -78,6 +111,7 @@ if (form) {
     const number = phone.value.trim();
     let error = "";
     let wrong = null;
+
     if (nameInput.value.trim().length < 3) {
       wrong = nameInput;
       error = t("اكتب اسمك (3 أحرف على الأقل).", "Enter your name (at least 3 letters).");
@@ -98,49 +132,29 @@ if (form) {
       error = t("اختر نوع المشروع.", "Choose the project type.");
     }
 
+    message.textContent = error;
     if (wrong) {
       wrong.classList.add("invalid");
-      output.className = "error";
-      output.textContent = error;
     } else {
-      output.textContent = "";
-      showTicket(nameInput.value.trim(), email.value.trim(), number, date.value, requestType, projectType);
-      form.reset();
+      showTicket();
     }
   });
-}
 
-// ===== بطاقة الطلب =====
-// تنقل نص الخيار المختار بالعربي والإنجليزي
-function copyChoice(id, select) {
-  const option = select.options[select.selectedIndex];
-  const cell = document.querySelector(id);
-  cell.dataset.ar = option.dataset.ar || option.textContent;
-  cell.dataset.en = option.dataset.en;
-  cell.textContent = t(cell.dataset.ar, cell.dataset.en);
-}
-
-function showTicket(name, email, phone, date, requestType, projectType) {
-  const count = Number(localStorage.getItem("count")) + 1; // رقم تسلسلي على هذا الجهاز
-  localStorage.setItem("count", count);
-
-  document.querySelector("#tCount").textContent = "#" + count;
-  document.querySelector("#tName").textContent = name;
-  document.querySelector("#tEmail").textContent = email;
-  document.querySelector("#tPhone").textContent = phone;
-  document.querySelector("#tDate").textContent = date;
-  copyChoice("#tRequest", requestType);
-  copyChoice("#tProject", projectType);
-  // رقم عشوائي من 6 خانات
-  document.querySelector("#tCode").textContent = "REQ-" + Math.floor(100000 + Math.random() * 900000);
-
-  document.querySelector("#formPanel").classList.add("hidden");
-  document.querySelector("#ticket").classList.remove("hidden");
-}
-
-const printBtn = document.querySelector("#printBtn");
-if (printBtn) {
-  printBtn.addEventListener("click", function () {
+  document.querySelector("#printBtn").addEventListener("click", function () {
     window.print();
+  });
+
+  // يفتح برنامج البريد برسالة جاهزة، والزائر يضغط إرسال
+  document.querySelector("#mailBtn").addEventListener("click", function () {
+    let body = "";
+    document.querySelectorAll("#ticket dt").forEach(function (label) {
+      body += label.textContent + " " + label.nextElementSibling.textContent + "\n";
+    });
+    body += document.querySelector("#tCode").textContent;
+
+    window.location.href =
+      "mailto:" + encodeURIComponent(document.querySelector("#tEmail").textContent) +
+      "?subject=" + encodeURIComponent(t("طلب مشروع", "Project request")) +
+      "&body=" + encodeURIComponent(body);
   });
 }

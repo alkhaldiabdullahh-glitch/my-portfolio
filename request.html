@@ -24,6 +24,7 @@
       <form id="requestForm" novalidate>
         <label for="name" data-en="Name">الاسم</label>
         <input type="text" id="name">
+
         <label for="requestType" data-en="Request type">نوع الطلب</label>
         <select id="requestType">
           <option value="" data-en="Choose...">اختر...</option>
@@ -31,20 +32,26 @@
           <option value="add" data-en="Add a project">إضافة مشروع</option>
           <option value="delete" data-en="Delete a project">حذف مشروع</option>
         </select>
+
         <label for="email" data-en="Email">البريد الإلكتروني</label>
         <input type="email" id="email">
+
         <label for="phone" data-en="Mobile number">رقم الجوال</label>
         <input type="tel" id="phone" placeholder="05xxxxxxxx">
+
         <label for="date" data-en="Delivery date">تاريخ التسليم</label>
         <input type="date" id="date">
+
         <label for="projectType" data-en="Project type">نوع المشروع</label>
         <select id="projectType">
           <option value="" data-en="Choose...">اختر...</option>
         </select>
-        <p id="formMessage" role="status"></p>
+
+        <p id="formMessage" class="error" role="alert"></p>
         <button type="submit" class="main-btn" data-en="Send request">إرسال الطلب</button>
       </form>
     </section>
+
     <section class="ticket hidden" id="ticket">
       <h2><span data-en="Project request">طلب مشروع</span> - <span id="tCount"></span></h2>
       <dl>
@@ -58,6 +65,7 @@
       <p data-en="Request number:">رقم الطلب:</p>
       <p class="code" id="tCode" dir="ltr"></p>
       <button type="button" id="printBtn" data-en="Print request">طباعة الطلب</button>
+      <button type="button" id="mailBtn" data-en="Send by email">إرسال بالبريد</button>
     </section>
   </main>
   <footer data-en="Student project. The form is a demo.">مشروع طالب.</footer>
